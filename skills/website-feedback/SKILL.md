@@ -25,6 +25,14 @@ New reports need `issue_type`, `target_type` and `content`; school/course report
 
 When the user has requested submission and enough information is available, perform it without requiring a repeated confirmation. For drafting-only requests, provide a draft without submitting. See [examples](references/examples.md) for ambiguous and incomplete reports.
 
+## Payment arrangements
+
+For an incorrect or missing payment arrangement on a course, use `target_type=course` and its exact CRICOS course code. When the exposed schema supports it, use `changes[].field=payment_plan` with the exact courseCode, year and audience, and the existing optionKey when the report concerns one payment method. Copy identifiers from the query result; never create a replacement key from a displayed name. `newValue` is a textual correction, not a computed payment schedule. Supply the source and evidence fields required by the exposed schema. A staff member checks the proposal in the original school-rule or course-payment editor; the report never applies a rule automatically.
+
+For a rule affecting the whole school, use `target_type=school` with the school's provider code and describe the affected course category, fee year, audience, payment method and scope in `content`. This remains a school text report; do not invent a school-level structured payment contract or expand it into guessed course changes. Identify a course offering, grade, intake or study stage in the text when it matters and is known. Do not invent unsupported structured fields.
+
+Keep published school schedules, calculated plans, payment rates and missing information distinct. A date alone does not establish an amount or equal split. A per-semester rate is not a complete schedule. Keep internal emails, private attachments and personal information out of public school-source fields. When the deployed schema does not yet expose payment_plan, report the issue in ordinary feedback text instead of sending an unsupported field. Follow-up and notification rules are unchanged.
+
 ## Packaged courses
 
 Use `target_type=course_package` for a packaged study plan. Submit text from the user or their AI; the source may be conversation, a webpage, a document or another source. Preserve the school, course sequence, separate onshore/offshore total tuition, duration and stated conditions. Unknown details remain unknown. Do not split the package total into course fees. This type does not accept attachments and never requires a file. Use the school CRICOS code as target_code when known, otherwise a known school/package name; put component course codes and an existing package ID in content. Actual public evidence links are optional.
