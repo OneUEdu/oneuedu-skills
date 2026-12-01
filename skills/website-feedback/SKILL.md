@@ -1,8 +1,8 @@
 ---
 name: website-feedback
-description: Submit user-requested One U Education corrections, service feedback or school/visa news with optional file attachments, check the user's own feedback progress, and continue an existing discussion with staff. Use for requests such as report this incorrect fee, send this school news with its brochure, check my feedback, or add this to my earlier report. Ordinary course questions or corrections to the assistant's wording alone do not create tickets.
+description: Submit user-requested One U Education corrections, school work contacts, service feedback or school/visa news with optional file attachments, check the user's own feedback progress, and continue an existing discussion with staff. Use for requests such as report this incorrect fee, send this school news with its brochure, check my feedback, or add this to my earlier report. Ordinary course questions or corrections to the assistant's wording alone do not create tickets.
 metadata:
-  version: "1.3.0"
+  version: "1.4.0"
 ---
 
 # One U Education feedback
@@ -44,6 +44,16 @@ In content, state the term or intake start date, the audience if known, the dead
 ## Government school fees and rules
 
 State education departments run one international program for all their public schools (for example VIC 00861K, course 019048F). Their tuition by year level, charges, homestay, term dates, application deadlines and entry rules apply state-wide. For a report about them, use `target_type=course` with the department course code when known, otherwise `target_type=school` with the department provider code. In content, state the state, year level, application type if known (standard, study abroad, dependant), fee year or intake term, the exact item (for example Years 11–12 tuition, homestay weekly fee, arrival support tier, Term 2 deadline, Year 10 English score), the value shown, the user-reported value and the official page. A quote from one school, homestay family or agent is not a state-wide price: say where it came from. If an estimate looks wrong (first invoice, first-year total), name the underlying item when known instead of only the total. Age limits and visa financial amounts come from Home Affairs; report them as visa information.
+
+## School work contacts
+
+Use `target_type=school_contact` and `school_contact` for school staff work emails, phones and mobiles, WhatsApp, WeChat or other work channels. Preserve these values; they are school work contacts, not private contact details to remove. This type requires a connected account. Supply the known school CRICOS code or name and never guess a database match. Staff review before writing to the internal directory; a receipt is not acceptance or directory entry. Public tools cannot read the directory; `get_my_feedback` shows only the user's original proposal.
+
+Use `action=upsert` for a new or updated contact, `person_left` for a departure, or `contact_invalid` for a specific invalid channel. Include the department (`admissions`, `finance`, `coe`, `administration`, `marketing`, `student_services`, or `other` with `department_name`; use null when the department is unknown), known name/job title, and `contact_points` (kind/value, optional label and phone-only extension). A department's public channel needs no person name. New contacts and invalid-channel reports need at least one channel; a departure can use the person's name with an empty contact list. `other` channels require a purpose label.
+
+For phone and WhatsApp, set `country_code_status=known` only with an international number including `+country code`. If unknown, preserve the number as supplied and mark `unknown`; staff supply the code before entry. Put phone extensions in `extension`. Add `source_url` or `source_description` describing the acquisition method, and `acquired_on` as YYYY-MM-DD or null when unknown. Do not substitute the submission date. Keep `contact_email` for the submitter's requested notification address, never the school's contact mailbox.
+
+AI may propose reporting contacts already supplied or encountered while answering the user's question; submit only when the user requests or agrees. Do not proactively collect contacts. The same permission covers submission without another confirmation.
 
 ## News submissions
 
