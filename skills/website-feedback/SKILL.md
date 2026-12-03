@@ -2,7 +2,7 @@
 name: website-feedback
 description: Submit user-requested One U Education corrections, school work contacts, service feedback or school/visa news with optional file attachments, check the user's own feedback progress, and continue an existing discussion with staff. Use for requests such as report this incorrect fee, send this school news with its brochure, check my feedback, or add this to my earlier report. Ordinary course questions or corrections to the assistant's wording alone do not create tickets.
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
 ---
 
 # One U Education feedback
@@ -42,6 +42,14 @@ Use `target_type=course_package` for a packaged study plan. Submit text from the
 For a wrong or missing school in a language course's onward-study results, use `target_type=course` and the exact language course CRICOS code as `target_code`. For a wrong or missing rule in the accepting school's list of recognised courses, use `target_type=school` and that school's CRICOS provider code. If only the language school is known, establish the exact language course before treating the report as a course-specific correction.
 
 In either report, identify the language course, its provider and the accepting school as far as known. Include the affected page or query, any limits on the main course, degree or campus, the completion requirement, validity dates and available evidence in the report text. See the [recognition example](references/examples.md).
+
+## Entry scores by country
+
+Some course pages list the institution's published entry scores by country and qualification. The page shows only the rows for the passport country the visitor selected, plus the scores accepted from any country (for example International Baccalaureate or Australian Year 12 results); the other countries sit behind an expander, and a country without a row is shown as not published.
+
+For a wrong or missing score, use `target_type=course` with the exact CRICOS course code and set `year` to the intake year. In content, write each affected row as `Country — Qualification — Score`, exactly as the institution publishes it, and say whether the row is wrong, missing, or listed under the wrong country. Give the value shown, the passport country selected on the page, and the institution's admissions page with the date it was read. Keep the institution's own scale: do not convert between grading systems, add a percent sign it did not write, or infer a score for a country it does not list. A score from an agent, an offer letter or another student is a user report, not the published score: say where it came from.
+
+"Not published" for a country is an error only when the institution's page does list that country. When the exposed schema supports `changes[].field=academic_entry`, the proposed value is the full requirement text: copy the current text and change only the affected lines, never send one row as the whole value. Otherwise describe the correction in content.
 
 ## Application deadlines and application rules
 
