@@ -2,7 +2,7 @@
 name: website-feedback
 description: Submit user-requested One U Education corrections, school work contacts, service feedback or school/visa news with optional file attachments, check the user's own feedback progress, and continue an existing discussion with staff. Use for requests such as report this incorrect fee, send this school news with its brochure, check my feedback, or add this to my earlier report. Ordinary course questions or corrections to the assistant's wording alone do not create tickets.
 metadata:
-  version: "1.5.0"
+  version: "1.5.1"
 ---
 
 # One U Education feedback
@@ -32,6 +32,8 @@ For an incorrect or missing payment arrangement on a course, use `target_type=co
 For a rule affecting the whole school, use `target_type=school` with the school's provider code and describe the affected course category, fee year, audience, payment method and scope in `content`. This remains a school text report; do not invent a school-level structured payment contract or expand it into guessed course changes. Identify a course offering, grade, intake or study stage in the text when it matters and is known. Do not invent unsupported structured fields.
 
 Keep published school schedules, calculated plans, payment rates and missing information distinct. A date alone does not establish an amount or equal split. A per-semester rate is not a complete schedule. Keep internal emails, private attachments and personal information out of public school-source fields. When the deployed schema does not yet expose payment_plan, report the issue in ordinary feedback text instead of sending an unsupported field. Follow-up and notification rules are unchanged.
+
+A course's main payment plan is for applying for the course on its own. Where a school has recorded a different first payment for a packaged offer, `get_course` lists it under `paymentPlanByEntryMode`: `package_first` for the first course of the package and `package_later` for a later course, such as a bachelor after a packaged English course. When a first payment depends on how the student enters the course, say in the report which case it is (the course on its own, the first course of a package, or a later course), what the school collects for that one course on acceptance, and whether the Offer's combined total also covers other courses, an application fee or OSHC. Report the amount for the one course, not the package total.
 
 ## Packaged courses
 
