@@ -2,7 +2,7 @@
 name: website-feedback
 description: Submit user-requested One U Education corrections, school work contacts, service feedback or school/visa news with optional file attachments, check the user's own feedback progress, and continue an existing discussion with staff. Use for requests such as report this incorrect fee, send this school news with its brochure, check my feedback, or add this to my earlier report. Ordinary course questions or corrections to the assistant's wording alone do not create tickets.
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # One U Education feedback
@@ -42,6 +42,12 @@ Use `target_type=course_package` for a packaged study plan. Submit text from the
 For a wrong or missing school in a language course's onward-study results, use `target_type=course` and the exact language course CRICOS code as `target_code`. For a wrong or missing rule in the accepting school's list of recognised courses, use `target_type=school` and that school's CRICOS provider code. If only the language school is known, establish the exact language course before treating the report as a course-specific correction.
 
 In either report, identify the language course, its provider and the accepting school as far as known. Include the affected page or query, any limits on the main course, degree or campus, the completion requirement, validity dates and available evidence in the report text. See the [recognition example](references/examples.md).
+
+## Language course week tables
+
+A language course may show a table of how many weeks to study before a main course, either level by level or by the destination course's English requirement (for example IELTS 6.5 overall with 6.0 in each skill). For a wrong week, entry score or route in that table, use `target_type=course` with the exact language course CRICOS code as `target_code`, not the main course's. There is no dedicated field for it yet, so describe the correction in `content` and omit `changes`.
+
+In content, state the destination course (name, CRICOS code, intake year) and its English requirement as shown, the band or level the student was matched to, the weeks shown and the weeks expected, which test and route is wrong (a table can list two routes for the same test; say which one), the scores involved exactly as the school writes them, and the school's official page with the date it was read. Weeks may include preparatory weeks (for example 10 weeks of GEAP before 25 weeks of the main language program): say whether the figure includes them. A table row quoted by an agent, an offer letter or another student is a user report, not the school's published table: say where it came from. Do not convert scores between tests. If the destination course shows no matching band, report that with its English requirement instead of guessing a band. See the [week table example](references/examples.md).
 
 ## Entry scores by country
 
