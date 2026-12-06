@@ -2,7 +2,7 @@
 name: website-feedback
 description: Submit user-requested One U Education corrections, school work contacts, service feedback or school/visa news with optional file attachments, check the user's own feedback progress, and continue an existing discussion with staff. Use for requests such as report this incorrect fee, send this school news with its brochure, check my feedback, or add this to my earlier report. Ordinary course questions or corrections to the assistant's wording alone do not create tickets.
 metadata:
-  version: "1.5.0"
+  version: "1.7.0"
 ---
 
 # One U Education feedback
@@ -55,7 +55,13 @@ For a wrong or missing score, use `target_type=course` with the exact CRICOS cou
 
 A school's application deadline for a term, who it applies to (international or domestic students, coursework or research courses), whether it may close early, and its application rules apply to the whole school. A course page shows the school's deadline for an intake that starts on the same day as that school's term. Report a wrong or missing deadline or rule with `target_type=school` and the school's CRICOS provider code (or a known school name), even when the user saw it on a course page; put the course code, intake start date and page in content and `page_url`. Use `target_type=course` only when the school publishes a separate deadline for that course. Set `year` to the intake year when it is a single year; a 2027 Term 1 deadline may fall in 2026.
 
-In content, state the term or intake start date, the audience if known, the deadline shown (with its source and check date when shown), the user-reported date, and the school's admissions or key-dates page and when it was read. For a rule, name its topic, what is wrong or missing, and the school's wording. A date from an agent, an offer letter or another student is a user report, not the school's published deadline: say where it came from. If applications closed early (for example because places filled), report the actual date and how the user learned it. A deadline that has passed is not an error by itself. Use `issue_type=incorrect_data` for a wrong date or rule and `missing_data` when nothing is shown for an intake or school that publishes one. Do not put deadlines in `changes`; its `intakes` field is for course start dates. State government school programs follow the next section.
+In content, state the term or intake start date, the audience if known, the deadline shown (with its source and check date when shown), the user-reported date, and the school's admissions or key-dates page and when it was read. For a rule, name its topic, what is wrong or missing, and the school's wording. A date from an agent, an offer letter or another student is a user report, not the school's published deadline: say where it came from. If applications closed early (for example because places filled), report the actual date and how the user learned it. A deadline that has passed is not an error by itself. Use `issue_type=incorrect_data` for a wrong date or rule and `missing_data` when nothing is shown for an intake or school that publishes one. When the exposed schema lists `application_deadline`, a published school deadline can also go in `changes` with `schoolCode` (equal to `target_code`), `year` and `{intake, applicationClose, students?, courses?}`; do not use `intakes`, which is for course start dates. State government school programs follow the next section.
+
+## School-wide fields
+
+When the exposed schema lists them, a school's website, Chinese name, description, application fee (`application_fee`, onshore or offshore, whole AUD) and fee waiver (`application_fee_waiver`) can be reported in `changes` with `target_type=school`, `schoolCode` equal to `target_code` and no `courseCode`. Send school-wide changes in their own report, not mixed with course changes. A course's English test-result validity (`english_validity`) and a prerequisite short course's price or completion deadline (`prerequisite_short_course`, with the short course ID from the course result) take the course code and year. Follow the `newValue` format given in the schema.
+
+State school year-level fees, majors, research-degree entry, class offerings and quotes, campuses and delivery, age requirements and recruitment tags have no field: use `target_type=course` (`school` for school-wide campuses or tags) and write the school code, course code, year, year level, audience, source URL and date in content.
 
 ## Government school fees and rules
 
