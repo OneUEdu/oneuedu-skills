@@ -2,7 +2,7 @@
 name: website-feedback
 description: Submit user-requested One U Education corrections, school work contacts, service feedback or school/visa news with optional file attachments, check the user's own feedback progress, and continue an existing discussion with staff. Use for requests such as report this incorrect fee, send this school news with its brochure, check my feedback, or add this to my earlier report. Ordinary course questions or corrections to the assistant's wording alone do not create tickets.
 metadata:
-  version: "1.5.0"
+  version: "1.8.0"
 ---
 
 # One U Education feedback
@@ -24,6 +24,37 @@ Reuse facts already supplied. Write a self-contained report for staff who cannot
 New reports need `issue_type`, `target_type` and `content`; school/course reports also need a known code or name. Appends accept `feedback_id`, `content`, optional `source_urls`, optional ready `attachment_ids`, and `request_id`. They do not edit the original or change its status or contact email. Do not include new-report classification fields in an append.
 
 When the user has requested submission and enough information is available, perform it without requiring a repeated confirmation. For drafting-only requests, provide a draft without submitting. See [examples](references/examples.md) for ambiguous and incomplete reports.
+
+## Choose the target type
+
+Pick the type by the data the user is reporting, not by the page where they saw it:
+
+- `school`: school-wide data or a course missing from a school. `target_code` is the provider CRICOS code, or give the school name.
+- `course`: one course. `target_code` is the exact CRICOS course code.
+- `course_package`: a packaged study plan. `target_code` is the school CRICOS code.
+- `school_contact`: school staff work contacts (account required; see below).
+- `news`: school or visa news to publish (account required; see below).
+- `state_nomination`: state nomination (190/491) programs, quotas, occupation lists and policy.
+- `dama_occupation`: DAMA agreements and their occupation entries.
+- `skills_assessment`: skills assessment rules, fees and processing times of an assessing authority.
+- `occupation_visa`: occupation list membership, 482/186 occupation restrictions, visa fees, visa processing times, visa conditions, EOI and 189 invitation rounds, and student visa grant rates.
+- `website`: faults in the website itself, such as a broken page, link or display. Wrong data on a page uses the data's own type.
+- `other`: everything else, such as RTOs, RPL qualifications, postcodes, graduate jobs, service pricing, visa cases, units and short courses. For an RTO, put its RTO code in `target_code`; for an RPL qualification, its qualification code. Name the tool and the source date shown in content.
+
+Only `school`, `course`, `course_package`, `school_contact` and `other` take `target_code`. Copy codes exactly as returned, keeping leading zeros; never guess one.
+
+## Immigration, occupation and visa data
+
+`state_nomination`, `dama_occupation`, `skills_assessment` and `occupation_visa` require `immigration_feedback`: `source` (a public link, or where the information came from), `change` (what is wrong or missing, in plain language), and when known `date` (the source's own publication or update date shown in the result, YYYY-MM-DD) and `before` (what the data showed).
+
+When the exposed schema has `immigration_feedback.reference`, copy the identifiers printed in the result so staff can find the exact record: `tool` (the tool that returned the data) and `releaseId` (data version), plus
+
+- state nomination: `state`, `visaSubclass` and `program`;
+- DAMA: `agreementId` and `itemId`;
+- skills assessment: `authority` and `occupationCode`;
+- occupation and visa data: `occupationCode` (ANZSCO) or `visaSubclass`; `tool` and one of these two are required.
+
+Copy each value exactly as printed; leave out a key the result does not show rather than guessing it. Without that field, write the same identifiers into `change`.
 
 ## Payment arrangements
 
