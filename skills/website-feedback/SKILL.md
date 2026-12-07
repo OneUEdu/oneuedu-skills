@@ -53,11 +53,13 @@ When the exposed schema has `immigration_feedback.reference`, copy the identifie
 - DAMA: `agreementId` and `itemId`;
 - skills assessment uses `authority` and `occupationCode`.
 
-For `occupation_visa`, `reference.tool` is required along with the identifier for that query:
+For `occupation_visa`, `reference.tool` names the public occupation or visa query that returned the data. Copy its identifier:
 
-- `search_visa_conditions` and `get_visa_condition` use `itemId` for the condition number or the record ID shown in the result.
-- `get_student_visa_grant_rates` uses the result's `snapshotId` as `releaseId`. Keep the decision period and filters in the report.
-- Other occupation and visa tools use the returned `occupationCode` or `visaSubclass`.
+- `search_visa_conditions` and `get_visa_condition` use `itemId` for the four-digit condition number or the full record ID shown in the result (four digits, a hyphen and 12 lowercase hexadecimal characters).
+- `get_student_visa_grant_rates` uses the result's `snapshotId` (ULID) as `releaseId`. Keep the decision period and filters in the report.
+- Other supported occupation and visa tools use the returned `occupationCode` or `visaSubclass`.
+
+For `get_occupation_courses`, report course data under `course` with the exact returned CRICOS code as `target_code`. Report an incorrect or missing occupation-course link under `other` and include the occupation and any relevant course codes in the report. For `get_occupation_labour_agreements`, report DAMA entries under `dama_occupation` and other agreement entries under `other`.
 
 Copy the identifiers exactly as printed. If a required identifier is missing, use the affected lookup or ask for the detail needed to identify the record. If an older connection has no `reference` field, write the identifiers in `change` and follow the tool schema it exposes.
 
