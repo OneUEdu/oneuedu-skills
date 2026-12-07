@@ -51,10 +51,15 @@ When the exposed schema has `immigration_feedback.reference`, copy the identifie
 
 - state nomination: `state`, `visaSubclass` and `program`;
 - DAMA: `agreementId` and `itemId`;
-- skills assessment: `authority` and `occupationCode`;
-- occupation and visa data: `occupationCode` (ANZSCO) or `visaSubclass`; `tool` and one of these two are required.
+- skills assessment uses `authority` and `occupationCode`.
 
-Copy each value exactly as printed; leave out a key the result does not show rather than guessing it. Without that field, write the same identifiers into `change`.
+For `occupation_visa`, `reference.tool` is required along with the identifier for that query:
+
+- `search_visa_conditions` and `get_visa_condition` use `itemId` for the condition number or the record ID shown in the result.
+- `get_student_visa_grant_rates` uses the result's `snapshotId` as `releaseId`. Keep the decision period and filters in the report.
+- Other occupation and visa tools use the returned `occupationCode` or `visaSubclass`.
+
+Copy the identifiers exactly as printed. If a required identifier is missing, use the affected lookup or ask for the detail needed to identify the record. If an older connection has no `reference` field, write the identifiers in `change` and follow the tool schema it exposes.
 
 ## Payment arrangements
 
