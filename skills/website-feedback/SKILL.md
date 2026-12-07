@@ -33,6 +33,16 @@ For a rule affecting the whole school, use `target_type=school` with the school'
 
 Keep published school schedules, calculated plans, payment rates and missing information distinct. A date alone does not establish an amount or equal split. A per-semester rate is not a complete schedule. Keep internal emails, private attachments and personal information out of public school-source fields. When the deployed schema does not yet expose payment_plan, report the issue in ordinary feedback text instead of sending an unsupported field. Follow-up and notification rules are unchanged.
 
+## Course fees
+
+For a wrong or missing course fee, use `target_type=course` with the exact CRICOS course code and, when the exposed schema supports `changes[]`, one change per fee and audience. Every change needs the exact `courseCode`, `year` (integer, the intake year the price list applies to), `audience` (`offshore`, `onshore`, `domestic`, `online` or `voe`), `currency: "AUD"` and `basis: "whole_course"`.
+
+- `tuition`: `newValue` is a positive AUD number for one audience and year. When the school publishes a whole-course total, send whole dollars with `basis: "whole_course"`; only that form can be applied directly by CRM review. `per_year` is accepted but reviewed by hand. When the school lists different prices for domestic, onshore international and offshore international students, submit one change per audience; when onshore and offshore are the same price, submit both.
+- `material_fee`, `registration_fee`, `internship_fee`: `newValue` is an integer in AUD dollars, 0 or more, and is the whole-course total for that student category, not per year. 0 means the school states there is no such fee; do not send 0 for a fee the school does not mention. A per-course enrolment fee charged by the school goes in `registration_fee`; a school-wide application fee does not.
+- `non_tuition_fee` is unchanged: it is the single whole-course "other fees" amount registered with CRICOS, not the school's itemised fees. Do not use it for material, registration or internship fees.
+
+Report only fees the school publishes, with the page and the date it was read in the report text. Do not convert per-year or per-term prices into totals yourself, and do not guess an audience the page does not name.
+
 ## Packaged courses
 
 Use `target_type=course_package` for a packaged study plan. Submit text from the user or their AI; the source may be conversation, a webpage, a document or another source. Preserve the school, course sequence, separate onshore/offshore total tuition, duration and stated conditions. Unknown details remain unknown. Do not split the package total into course fees. This type does not accept attachments and never requires a file. Use the school CRICOS code as target_code when known, otherwise a known school/package name; put component course codes and an existing package ID in content. Actual public evidence links are optional.
