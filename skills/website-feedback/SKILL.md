@@ -71,6 +71,16 @@ For a rule affecting the whole school, use `target_type=school` with the school'
 
 Keep published school schedules, calculated plans, payment rates and missing information distinct. A date alone does not establish an amount or equal split. A per-semester rate is not a complete schedule. Keep internal emails, private attachments and personal information out of public school-source fields. When the deployed schema does not yet expose payment_plan, report the issue in ordinary feedback text instead of sending an unsupported field. Follow-up and notification rules are unchanged.
 
+## Course fees
+
+For a wrong or missing course fee, use `target_type=course` with the exact CRICOS course code and, when the exposed schema supports `changes[]`, one change per fee and audience. Every change needs the exact `courseCode`, `year` (integer, the intake year the price list applies to), `audience` (`offshore`, `onshore`, `domestic`, `online` or `voe`), `currency: "AUD"` and `basis: "whole_course"`.
+
+- `tuition`: `newValue` is a positive AUD number for one audience and year. When the school publishes a whole-course total, send whole dollars with `basis: "whole_course"`; only that form can be applied directly by CRM review. `per_year` is accepted but reviewed by hand. When the school lists different prices for domestic, onshore international and offshore international students, submit one change per audience; when onshore and offshore are the same price, submit both.
+- `material_fee`, `registration_fee`, `internship_fee`: `newValue` is an integer in AUD dollars, 0 or more, and is the whole-course total for that student category, not per year. 0 means the school states there is no such fee; do not send 0 for a fee the school does not mention. A per-course enrolment fee charged by the school goes in `registration_fee`; a school-wide application fee does not.
+- `non_tuition_fee` is unchanged: it is the single whole-course "other fees" amount registered with CRICOS, not the school's itemised fees. Do not use it for material, registration or internship fees.
+
+Report only fees the school publishes, with the page and the date it was read in the report text. Do not convert per-year or per-term prices into totals yourself, and do not guess an audience the page does not name.
+
 ## Packaged courses
 
 Use `target_type=course_package` for a packaged study plan. Submit text from the user or their AI; the source may be conversation, a webpage, a document or another source. Preserve the school, course sequence, separate onshore/offshore total tuition, duration and stated conditions. Unknown details remain unknown. Do not split the package total into course fees. This type does not accept attachments and never requires a file. Use the school CRICOS code as target_code when known, otherwise a known school/package name; put component course codes and an existing package ID in content. Actual public evidence links are optional.
@@ -80,6 +90,12 @@ Use `target_type=course_package` for a packaged study plan. Submit text from the
 For a wrong or missing school in a language course's onward-study results, use `target_type=course` and the exact language course CRICOS code as `target_code`. For a wrong or missing rule in the accepting school's list of recognised courses, use `target_type=school` and that school's CRICOS provider code. If only the language school is known, establish the exact language course before treating the report as a course-specific correction.
 
 In either report, identify the language course, its provider and the accepting school as far as known. Include the affected page or query, any limits on the main course, degree or campus, the completion requirement, validity dates and available evidence in the report text. See the [recognition example](references/examples.md).
+
+## Language course week tables
+
+A language course may show a table of how many weeks to study before a main course, either level by level or by the destination course's English requirement (for example IELTS 6.5 overall with 6.0 in each skill, or 6.5 overall with listening and reading 6.5 and writing and speaking 6.0). For a wrong week, entry score or route in that table, use `target_type=course` with the exact language course CRICOS code as `target_code`, not the main course's. There is no dedicated field for it yet, so describe the correction in `content` and omit `changes`.
+
+In content, state the destination course (name, CRICOS code, intake year) and its English requirement as shown, the band or level the student was matched to, the weeks shown and the weeks expected, which test and route is wrong (a table can list two routes for the same test; say which one), the scores involved exactly as the school writes them (for the Duolingo English Test, the overall and the Literacy, Comprehension, Conversation and Production subscores), and the school's official page with the date it was read. Give the destination course's IELTS overall and all four skills, because a band applies only when all five match. Weeks may include preparatory weeks (for example 10 weeks of GEAP before 25 weeks of the main language program): say whether the figure includes them. A table row quoted by an agent, an offer letter or another student is a user report, not the school's published table: say where it came from. Do not convert scores between tests. If the destination course shows no matching band, report that with its English requirement instead of guessing a band. See the [week table example](references/examples.md).
 
 ## Entry scores by country
 
