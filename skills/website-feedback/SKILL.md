@@ -2,7 +2,7 @@
 name: website-feedback
 description: Submit user-requested One U Education corrections, school work contacts, service feedback or school/visa news with optional file attachments, check the user's own feedback progress, and continue an existing discussion with staff. Use for requests such as report this incorrect fee, send this school news with its brochure, check my feedback, or add this to my earlier report. Ordinary course questions or corrections to the assistant's wording alone do not create tickets.
 metadata:
-  version: "1.5.1"
+  version: "1.8.1"
 ---
 
 # One U Education feedback
@@ -25,15 +25,73 @@ New reports need `issue_type`, `target_type` and `content`; school/course report
 
 When the user has requested submission and enough information is available, perform it without requiring a repeated confirmation. For drafting-only requests, provide a draft without submitting. See [examples](references/examples.md) for ambiguous and incomplete reports.
 
+## Choose the target type
+
+Pick the type by the data the user is reporting, not by the page where they saw it:
+
+- `school`: school-wide data or a course missing from a school. `target_code` is the provider CRICOS code, or give the school name.
+- `course`: one course. `target_code` is the exact CRICOS course code.
+- `course_package`: a packaged study plan. `target_code` is the school CRICOS code.
+- `school_contact`: school staff work contacts (account required; see below).
+- `news`: school or visa news to publish (account required; see below).
+- `state_nomination`: state nomination (190/491) programs, quotas, occupation lists and policy.
+- `dama_occupation`: DAMA agreements and their occupation entries.
+- `skills_assessment`: skills assessment rules, fees and processing times of an assessing authority.
+- `occupation_visa`: occupation list membership, 482/186 occupation restrictions, visa fees, visa processing times, visa conditions, EOI and 189 invitation rounds, and student visa grant rates.
+- `website`: faults in the website itself, such as a broken page, link or display. Wrong data on a page uses the data's own type.
+- `other`: everything else, such as RTOs, RPL qualifications, postcodes, graduate jobs, service pricing, visa cases, units and short courses. For an RTO, put its RTO code in `target_code`; for an RPL qualification, its qualification code. Name the tool and the source date shown in content.
+
+Only `school`, `course`, `course_package`, `school_contact` and `other` take `target_code`. Copy codes exactly as returned, keeping leading zeros; never guess one.
+
+## Immigration, occupation and visa data
+
+`state_nomination`, `dama_occupation`, `skills_assessment` and `occupation_visa` require `immigration_feedback`: `source` (a public link, or where the information came from), `change` (what is wrong or missing, in plain language), and when known `date` (the source's own publication or update date shown in the result, YYYY-MM-DD) and `before` (what the data showed).
+
+When the exposed schema has `immigration_feedback.reference`, copy the identifiers printed in the result so staff can find the exact record: `tool` (the tool that returned the data) and `releaseId` (data version), plus
+
+- state nomination: `state`, `visaSubclass` and `program`;
+- DAMA: `agreementId` and `itemId`;
+- skills assessment uses `authority` and `occupationCode`.
+
+For `occupation_visa`, `reference.tool` names the public occupation or visa query that returned the data. Copy its identifier:
+
+- `search_visa_conditions` and `get_visa_condition` use `itemId` for the four-digit condition number or the full record ID shown in the result (four digits, a hyphen and 12 lowercase hexadecimal characters).
+- `get_student_visa_grant_rates` uses the result's `snapshotId` (ULID) as `releaseId`. Keep the decision period and filters in the report.
+- Other supported occupation and visa tools use the returned `occupationCode` or `visaSubclass`.
+
+For `get_occupation_courses`, report course data under `course` with the exact returned CRICOS code as `target_code`. Report an incorrect or missing occupation-course link under `other` and include the occupation and any relevant course codes in the report. For `get_occupation_labour_agreements`, report DAMA entries under `dama_occupation` and other agreement entries under `other`.
+
+Copy the identifiers exactly as printed. If a required identifier is missing, use the affected lookup or ask for the detail needed to identify the record. If an older connection has no `reference` field, write the identifiers in `change` and follow the tool schema it exposes.
+
 ## Payment arrangements
 
-For an incorrect or missing payment arrangement on a course, use `target_type=course` and its exact CRICOS course code. When the exposed schema supports it, use `changes[].field=payment_plan` with the exact courseCode, year and audience, and the existing optionKey when the report concerns one payment method. Copy identifiers from the query result; never create a replacement key from a displayed name. `newValue` is a textual correction, not a computed payment schedule. Supply the source and evidence fields required by the exposed schema. A staff member checks the proposal in the original school-rule or course-payment editor; the report never applies a rule automatically.
+For an incorrect or missing payment arrangement on a course, use `target_type=course` and its exact CRICOS course code. When the exposed schema supports it, use `changes[].field=payment_plan` with the exact `courseCode`, fee `year` and `audience`. For an ordinary suggestion, put the correction in `newValue` as text and include the existing `optionKey` when the report concerns one payment method.
+
+For an exact correction to a published manual plan, read `get_course` with the scoped `pricing` quote. Copy its manual plan's `feedbackTarget` (including `manualPlanId`) and `targetRevision`, the quote's `contentVersion`, and the quote year and audience. Put the provider-supported schedule in `newValue` as a `payments` object, for example `{"payments":[{"label":"First instalment","items":[{"type":"tuition","amountMinor":120000}]}]}`. If the exact plan or its published schedule is unavailable, report the issue as an ordinary suggestion.
+
+For targeted study-option, fee, or benefit corrections (when exposed in `changes[].field`), include the record's exact `feedbackTarget`, `targetRevision`, `year`, and course or quote `contentVersion` (pagination tokens are only for fetching pages):
+
+- `pricing_option` (`target.optionId`): `newValue` JSON object with one or more of `{name, durationDisplay, entryRequirementsRaw, publicNote}`.
+- `pricing_fee` (`target.feeRecordId`): `newValue` JSON object with one or more of `{amountMinor, amountMaxMinor (integers in currency minor units, with amountMaxMinor >= amountMinor), amountDisplay, publicNote}`.
+- `pricing_benefit` (`target.benefitId`): `newValue` JSON object with one or more of `{valueMin, valueMax (non-negative integers in currency minor units or bps where 100=1%), valueDisplay, publicNote}`.
+
+Supply the source and evidence fields required by the exposed schema. Staff review the proposal in the relevant school or course editor.
 
 For a rule affecting the whole school, use `target_type=school` with the school's provider code and describe the affected course category, fee year, audience, payment method and scope in `content`. This remains a school text report; do not invent a school-level structured payment contract or expand it into guessed course changes. Identify a course offering, grade, intake or study stage in the text when it matters and is known. Do not invent unsupported structured fields.
 
 Keep published school schedules, calculated plans, payment rates and missing information distinct. A date alone does not establish an amount or equal split. A per-semester rate is not a complete schedule. Keep internal emails, private attachments and personal information out of public school-source fields. When the deployed schema does not yet expose payment_plan, report the issue in ordinary feedback text instead of sending an unsupported field. Follow-up and notification rules are unchanged.
 
-A course's main payment plan is for applying for the course on its own. Where a school has recorded a different first payment for a packaged offer, `get_course` lists it under `paymentPlanByEntryMode`: `package_first` for the first course of the package and `package_later` for a later course, such as a bachelor after a packaged English course. When a first payment depends on how the student enters the course, say in the report which case it is (the course on its own, the first course of a package, or a later course), what the school collects for that one course on acceptance, and whether the Offer's combined total also covers other courses, an application fee or OSHC. Report the amount for the one course, not the package total.
+A course's main payment plan is for applying for the course on its own. Where a school has recorded a different first payment for a packaged offer, `get_course` lists it under `paymentPlanByEntryMode`: `package_first` for the first course of the package and `package_later` for a later course, such as a bachelor after a packaged English course. For a selected study-option quote, pass `entryMode` inside `get_course.pricing` together with the documented option/year/audience selection. The quote defaults to stand-alone enrolment; a missing package rule is not permission to reuse its stand-alone deposit. When a first payment depends on how the student enters the course, say in the report which case it is (the course on its own, the first course of a package, or a later course), what the school collects for that one course on acceptance, and whether the Offer's combined total also covers other courses, an application fee or OSHC. Report the amount for the one course, not the package total.
+
+## Course fees
+
+For a wrong or missing course fee, use `target_type=course` with the exact CRICOS course code and, when the exposed schema supports `changes[]`, one change per fee and audience. Every change needs the exact `courseCode`, `year` (integer, the intake year the price list applies to), `audience` (`offshore`, `onshore`, `domestic`, `online` or `voe`), `currency: "AUD"` and `basis: "whole_course"`.
+
+- `tuition`: `newValue` is a positive AUD number for one audience and year. When the school publishes a whole-course total, send whole dollars with `basis: "whole_course"`; only that form can be applied directly by CRM review. `per_year` is accepted but reviewed by hand. When the school lists different prices for domestic, onshore international and offshore international students, submit one change per audience; when onshore and offshore are the same price, submit both.
+- `material_fee`, `registration_fee`, `internship_fee`: `newValue` is an integer in AUD dollars, 0 or more, and is the whole-course total for that student category, not per year. 0 means the school states there is no such fee; do not send 0 for a fee the school does not mention. A per-course enrolment fee charged by the school goes in `registration_fee`; a school-wide application fee does not.
+- `non_tuition_fee` is unchanged: it is the single whole-course "other fees" amount registered with CRICOS, not the school's itemised fees. Do not use it for material, registration or internship fees.
+
+Report only fees the school publishes, with the page and the date it was read in the report text. Do not convert per-year or per-term prices into totals yourself, and do not guess an audience the page does not name.
 
 ## Packaged courses
 
@@ -44,6 +102,12 @@ Use `target_type=course_package` for a packaged study plan. Submit text from the
 For a wrong or missing school in a language course's onward-study results, use `target_type=course` and the exact language course CRICOS code as `target_code`. For a wrong or missing rule in the accepting school's list of recognised courses, use `target_type=school` and that school's CRICOS provider code. If only the language school is known, establish the exact language course before treating the report as a course-specific correction.
 
 In either report, identify the language course, its provider and the accepting school as far as known. Include the affected page or query, any limits on the main course, degree or campus, the completion requirement, validity dates and available evidence in the report text. See the [recognition example](references/examples.md).
+
+## Language course week tables
+
+A language course may show a table of how many weeks to study before a main course, either level by level or by the destination course's English requirement (for example IELTS 6.5 overall with 6.0 in each skill, or 6.5 overall with listening and reading 6.5 and writing and speaking 6.0). For a wrong week, entry score or route in that table, use `target_type=course` with the exact language course CRICOS code as `target_code`, not the main course's. There is no dedicated field for it yet, so describe the correction in `content` and omit `changes`.
+
+In content, state the destination course (name, CRICOS code, intake year) and its English requirement as shown, the band or level the student was matched to, the weeks shown and the weeks expected, which test and route is wrong (a table can list two routes for the same test; say which one), the scores involved exactly as the school writes them (for the Duolingo English Test, the overall and the Literacy, Comprehension, Conversation and Production subscores), and the school's official page with the date it was read. Give the destination course's IELTS overall and all four skills, because a band applies only when all five match. Weeks may include preparatory weeks (for example 10 weeks of GEAP before 25 weeks of the main language program): say whether the figure includes them. A table row quoted by an agent, an offer letter or another student is a user report, not the school's published table: say where it came from. Do not convert scores between tests. If the destination course shows no matching band, report that with its English requirement instead of guessing a band. See the [week table example](references/examples.md).
 
 ## Entry scores by country
 
