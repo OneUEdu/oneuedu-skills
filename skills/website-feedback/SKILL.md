@@ -65,7 +65,17 @@ Copy the identifiers exactly as printed. If a required identifier is missing, us
 
 ## Payment arrangements
 
-For an incorrect or missing payment arrangement on a course, use `target_type=course` and its exact CRICOS course code. When the exposed schema supports it, use `changes[].field=payment_plan` with the exact courseCode, year and audience, and the existing optionKey when the report concerns one payment method. Copy identifiers from the query result; never create a replacement key from a displayed name. `newValue` is a textual correction, not a computed payment schedule. Supply the source and evidence fields required by the exposed schema. A staff member checks the proposal in the original school-rule or course-payment editor; the report never applies a rule automatically.
+For an incorrect or missing payment arrangement on a course, use `target_type=course` and its exact CRICOS course code. When the exposed schema supports it, use `changes[].field=payment_plan` with the exact `courseCode`, fee `year` and `audience`. For an ordinary suggestion, put the correction in `newValue` as text and include the existing `optionKey` when the report concerns one payment method.
+
+For an exact correction to a published manual plan, read `get_course` with the scoped `pricing` quote. Copy its manual plan's `feedbackTarget` (including `manualPlanId`) and `targetRevision`, the quote's `contentVersion`, and the quote year and audience. Put the provider-supported schedule in `newValue` as a `payments` object, for example `{"payments":[{"label":"First instalment","items":[{"type":"tuition","amountMinor":120000}]}]}`. If the exact plan or its published schedule is unavailable, report the issue as an ordinary suggestion.
+
+For targeted study-option, fee, or benefit corrections (when exposed in `changes[].field`), include the record's exact `feedbackTarget`, `targetRevision`, `year`, and course or quote `contentVersion` (pagination tokens are only for fetching pages):
+
+- `pricing_option` (`target.optionId`): `newValue` JSON object with one or more of `{name, durationDisplay, entryRequirementsRaw, publicNote}`.
+- `pricing_fee` (`target.feeRecordId`): `newValue` JSON object with one or more of `{amountMinor, amountMaxMinor (integers in currency minor units, with amountMaxMinor >= amountMinor), amountDisplay, publicNote}`.
+- `pricing_benefit` (`target.benefitId`): `newValue` JSON object with one or more of `{valueMin, valueMax (non-negative integers in currency minor units or bps where 100=1%), valueDisplay, publicNote}`.
+
+Supply the source and evidence fields required by the exposed schema. Staff review the proposal in the relevant school or course editor.
 
 For a rule affecting the whole school, use `target_type=school` with the school's provider code and describe the affected course category, fee year, audience, payment method and scope in `content`. This remains a school text report; do not invent a school-level structured payment contract or expand it into guessed course changes. Identify a course offering, grade, intake or study stage in the text when it matters and is known. Do not invent unsupported structured fields.
 
