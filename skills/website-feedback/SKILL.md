@@ -67,7 +67,13 @@ Copy the identifiers exactly as printed. If a required identifier is missing, us
 
 For an incorrect or missing payment arrangement on a course, use `target_type=course` and its exact CRICOS course code. When the exposed schema supports it, use `changes[].field=payment_plan` with the exact `courseCode`, fee `year` and `audience`. For an ordinary suggestion, put the correction in `newValue` as text and include the existing `optionKey` when the report concerns one payment method.
 
-For an exact correction to a published manual plan, read `get_course` with the scoped `pricing` quote. Copy its manual plan's `feedbackTarget` (including `manualPlanId`) and `targetRevision`, the quote's `contentVersion`, and the quote year and audience. Put the provider-supported schedule in `newValue` as a `payments` object, for example `{"payments":[{"label":"First instalment","items":[{"type":"tuition","amountMinor":120000}]}]}`. If the exact plan or its published schedule is unavailable, report the issue as an ordinary suggestion. For a study option, fee or benefit correction, copy that record's own `feedbackTarget` and `targetRevision` and the matching year. Use the course or quote `contentVersion` shown with the source record. Pagination tokens are for fetching pages.
+For an exact correction to a published manual plan, read `get_course` with the scoped `pricing` quote. Copy its manual plan's `feedbackTarget` (including `manualPlanId`) and `targetRevision`, the quote's `contentVersion`, and the quote year and audience. Put the provider-supported schedule in `newValue` as a `payments` object, for example `{"payments":[{"label":"First instalment","items":[{"type":"tuition","amountMinor":120000}]}]}`. If the exact plan or its published schedule is unavailable, report the issue as an ordinary suggestion.
+
+For targeted study-option, fee, or benefit corrections (when exposed in `changes[].field`), include the record's exact `feedbackTarget`, `targetRevision`, `year`, and course or quote `contentVersion` (pagination tokens are only for fetching pages):
+
+- `pricing_option` (`target.optionId`): `newValue` JSON object with one or more of `{name, durationDisplay, entryRequirementsRaw, publicNote}`.
+- `pricing_fee` (`target.feeRecordId`): `newValue` JSON object with one or more of `{amountMinor, amountMaxMinor (integers in currency minor units, with amountMaxMinor >= amountMinor), amountDisplay, publicNote}`.
+- `pricing_benefit` (`target.benefitId`): `newValue` JSON object with one or more of `{valueMin, valueMax (non-negative integers in currency minor units or bps where 100=1%), valueDisplay, publicNote}`.
 
 Supply the source and evidence fields required by the exposed schema. Staff review the proposal in the relevant school or course editor.
 
