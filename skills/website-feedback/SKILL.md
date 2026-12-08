@@ -2,7 +2,7 @@
 name: website-feedback
 description: Submit user-requested One U Education corrections, school work contacts, service feedback or school/visa news with optional file attachments, check the user's own feedback progress, and continue an existing discussion with staff. Use for requests such as report this incorrect fee, send this school news with its brochure, check my feedback, or add this to my earlier report. Ordinary course questions or corrections to the assistant's wording alone do not create tickets.
 metadata:
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # One U Education feedback
@@ -31,7 +31,7 @@ Pick the type by the data the user is reporting, not by the page where they saw 
 
 - `school`: school-wide data or a course missing from a school. `target_code` is the provider CRICOS code, or give the school name.
 - `course`: one course. `target_code` is the exact CRICOS course code.
-- `course_package`: a packaged study plan. `target_code` is the school CRICOS code.
+- `course_package`: a packaged study plan. For a structured `course_package` correction, copy the package record ID into `target_code`; existing text reports and `package_intakes` keep their school-code convention.
 - `school_contact`: school staff work contacts (account required; see below).
 - `news`: school or visa news to publish (account required; see below).
 - `state_nomination`: state nomination (190/491) programs, quotas, occupation lists and policy.
@@ -63,6 +63,22 @@ For `get_occupation_courses`, report course data under `course` with the exact r
 
 Copy the identifiers exactly as printed. If a required identifier is missing, use the affected lookup or ask for the detail needed to identify the record. If an older connection has no `reference` field, write the identifiers in `change` and follow the tool schema it exposes.
 
+## Structured resource corrections
+
+Use only fields exposed by the connected tool. A proposal requests staff review; submission never changes official data. Copy `feedbackTarget` from the model-visible query body: `schoolCode` identifies the storage owner, `recordId` identifies an existing record, and `itemKey` identifies a level, the full five-score IELTS band, or an offer kind. `id` identifies the proposal, not the saved record. New records omit `recordId`; never guess IDs or use array positions.
+
+Keep the user's reported topic in `target_type`/`target_code`. When it differs from the storage owner, copy `observedFrom: {tool,targetType,targetCode}` for the actual observed result. Recognition may reference a language course at another school, but its course and provider must match. Independent resource owners still need separate reports; admission requirements/package intakes retain their existing separate-report rule.
+
+Lists use `operation: add|update|remove`; existing scalar fields default to `set`. `language_course_exception` uses `set|clear`. Remove/clear use `newValue: null`. In an update, omit a field to keep it. A supported optional `null` or empty restriction list explicitly clears it. `unknownFields` lists allowed optional paths, with the corresponding values omitted; it means pending verification, never permission to clear or bypass required year, audience, exam or overall score.
+
+Evidence is either the existing `sourceUrl/sourceQuote/readDate/sourceDate`, or `evidence` (not both): public links carry `kind: public_link`, HTTPS `url`, exact `quote`, `readDate` and optional source date; `attachment` carries an owned ready `attachmentId` also present in this report's `attachment_ids`, plus an excerpt/description and optional page; `reported` carries the user's description and optional reported date. Attachments require the same signed-in owner and remain private. Reported information stays for staff verification. Never turn an attachment or signed download URL into a public source URL.
+
+Dedicated fields cover `application_fee`, `recognised_language_course`, `language_course_level`, `language_course_entry_band`, `language_course_exception`, `offer`, `course_package` and `course_offering`. Preserve complete applicability conditions. Offer kinds are `scholarship` and `course_special`; record IDs are copied, not inferred. Course offerings accept existing annual `intakeRule`/`pricing` and keep their string IDs. Packages preserve ordered courses with each `length` in weeks and separate offshore/onshore totals; do not allocate the total to component prices or include language courses.
+
+English proposals require `year`, `test` and `overall`. Do not convert exam scales; TOEFL's optional explicit `scale` is `0-120` or `1-6`. A missing component keeps the saved minimum; a supported null clears it. Unrepresentable scales or subscores remain for manual verification, not silent conversion.
+
+After an uncertain 503 receipt, wait the returned `retryAfterSeconds` (normally 5), then retry the identical payload with the exact returned `requestId` as `request_id`. Never create a new operation ID for an uncertain submission.
+
 ## Payment arrangements
 
 For an incorrect or missing payment arrangement on a course, use `target_type=course` and its exact CRICOS course code. When the exposed schema supports it, use `changes[].field=payment_plan` with the exact `courseCode`, fee `year` and `audience`. For an ordinary suggestion, put the correction in `newValue` as text and include the existing `optionKey` when the report concerns one payment method.
@@ -85,7 +101,7 @@ Keep published school schedules, calculated plans, payment rates and missing inf
 
 For a wrong or missing course fee, use `target_type=course` with the exact CRICOS course code and, when the exposed schema supports `changes[]`, one change per fee and audience. Every change needs the exact `courseCode`, `year` (integer, the intake year the price list applies to), `audience` (`offshore`, `onshore`, `domestic`, `online` or `voe`), `currency: "AUD"` and `basis: "whole_course"`.
 
-- `tuition`: `newValue` is a positive AUD number for one audience and year. When the school publishes a whole-course total, send whole dollars with `basis: "whole_course"`; only that form can be applied directly by CRM review. `per_year` is accepted but reviewed by hand. When the school lists different prices for domestic, onshore international and offshore international students, submit one change per audience; when onshore and offshore are the same price, submit both.
+- `tuition`: `newValue` is a positive AUD number for one audience and year. When the school publishes a whole-course total, send whole dollars with `basis: "whole_course"`; the legacy scalar uses that form. When quote operations are exposed, `add/update/remove` use exact record IDs and explicit `priceCoverage`/`quoteScope`; basis may be whole_course, per_year, per_semester or per_trimester. Coverage states its kind, known complete periodCount and the verified period indices/labels; scope states campusIds, intakeDates and nullable validFrom/validTo. A partial period list is not a total, and only the server can derive a complete total. When the school lists different prices for domestic, onshore international and offshore international students, submit one change per audience; when onshore and offshore are the same price, submit both.
 - `material_fee`, `registration_fee`, `internship_fee`: `newValue` is an integer in AUD dollars, 0 or more, and is the whole-course total for that student category, not per year. 0 means the school states there is no such fee; do not send 0 for a fee the school does not mention. A per-course enrolment fee charged by the school goes in `registration_fee`; a school-wide application fee does not.
 - `non_tuition_fee` is unchanged: it is the single whole-course "other fees" amount registered with CRICOS, not the school's itemised fees. Do not use it for material, registration or internship fees.
 
@@ -99,11 +115,11 @@ Use `target_type=course_package` for a packaged study plan. Submit text from the
 
 For a wrong or missing school in a language course's onward-study results, use `target_type=course` and the exact language course CRICOS code as `target_code`. For a wrong or missing rule in the accepting school's list of recognised courses, use `target_type=school` and that school's CRICOS provider code. If only the language school is known, establish the exact language course before treating the report as a course-specific correction.
 
-In either report, identify the language course, its provider and the accepting school as far as known. Include the affected page or query, any limits on the main course, degree or campus, the completion requirement, validity dates and available evidence in the report text. See the [recognition example](references/examples.md).
+When exposed, use recognised_language_course for the accepting school list, or language_course_exception for the main course exception; clear restores school fallback. In either report, identify the language course, its provider and the accepting school as far as known. Include the affected page or query, any limits on the main course, degree or campus, the completion requirement, validity dates and available evidence in the report text. See the [recognition example](references/examples.md).
 
 ## Language course week tables
 
-A language course may show a table of how many weeks to study before a main course, either level by level or by the destination course's English requirement (for example IELTS 6.5 overall with 6.0 in each skill, or 6.5 overall with listening and reading 6.5 and writing and speaking 6.0). For a wrong week, entry score or route in that table, use `target_type=course` with the exact language course CRICOS code as `target_code`, not the main course's. There is no dedicated field for it yet, so describe the correction in `content` and omit `changes`.
+A language course may show a table of how many weeks to study before a main course, either level by level or by the destination course's English requirement (for example IELTS 6.5 overall with 6.0 in each skill, or 6.5 overall with listening and reading 6.5 and writing and speaking 6.0). For a wrong week, entry score or route in that table, use `target_type=course` with the exact language course CRICOS code as `target_code`, not the main course's. When exposed, use `language_course_level` keyed by level or `language_course_entry_band` keyed by the destination IELTS overall and all four skills. Do not switch table types or clear another table implicitly. On older connections, describe the correction in content without unsupported fields.
 
 In content, state the destination course (name, CRICOS code, intake year) and its English requirement as shown, the band or level the student was matched to, the weeks shown and the weeks expected, which test and route is wrong (a table can list two routes for the same test; say which one), the scores involved exactly as the school writes them (for the Duolingo English Test, the overall and the Literacy, Comprehension, Conversation and Production subscores), and the school's official page with the date it was read. Give the destination course's IELTS overall and all four skills, because a band applies only when all five match. Weeks may include preparatory weeks (for example 10 weeks of GEAP before 25 weeks of the main language program): say whether the figure includes them. A table row quoted by an agent, an offer letter or another student is a user report, not the school's published table: say where it came from. Do not convert scores between tests. If the destination course shows no matching band, report that with its English requirement instead of guessing a band. See the [week table example](references/examples.md).
 
