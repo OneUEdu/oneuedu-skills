@@ -83,7 +83,7 @@ Keep published school schedules, calculated plans, payment rates and missing inf
 
 ## OSHC estimates
 
-When the user asks to report an OSHC estimate, keep their original report and append the quote’s coverage dates, adult and child counts, amount and currency (or that no quote was available), source and quote date or tariff version. Reuse the returned `feedbackContext` when present. Use `target_type=course` with the returned CRICOS code for a course-linked estimate and `target_type=website` otherwise. Submit it as ordinary `content`; omit structured school-price changes and personal details, policy or order numbers, and purchase links or credentials.
+When the user asks to report an OSHC estimate, preserve their own wording about the issue and append the quote’s coverage dates, adult and child counts, amount and currency (or that no quote was available), source, and the applicable quote date or tariff date and version. Reuse the returned `feedbackContext` when present. Use `target_type=course` with the exact CRICOS code for the affected course when known, or `target_type=website` for a standalone estimate. Put the issue and quote context in `content`. Leave out private documents and links, personal details, policy or order numbers, credentials, and structured school-price changes.
 
 ## Course fees
 
