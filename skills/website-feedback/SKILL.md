@@ -81,6 +81,10 @@ For a rule affecting the whole school, use `target_type=school` with the school'
 
 Keep published school schedules, calculated plans, payment rates and missing information distinct. A date alone does not establish an amount or equal split. A per-semester rate is not a complete schedule. Keep internal emails, private attachments and personal information out of public school-source fields. When the deployed schema does not yet expose payment_plan, report the issue in ordinary feedback text instead of sending an unsupported field. Follow-up and notification rules are unchanged.
 
+## OSHC estimates
+
+When the user asks to report an OSHC estimate, keep their original report and append the quote’s coverage dates, adult and child counts, amount and currency (or that no quote was available), source and quote date or tariff version. Reuse the returned `feedbackContext` when present. Use `target_type=course` with the returned CRICOS code for a course-linked estimate and `target_type=website` otherwise. Submit it as ordinary `content`; omit structured school-price changes and personal details, policy or order numbers, and purchase links or credentials.
+
 ## Course fees
 
 For a wrong or missing course fee, use `target_type=course` with the exact CRICOS course code and, when the exposed schema supports `changes[]`, one change per fee and audience. Every change needs the exact `courseCode`, `year` (integer, the intake year the price list applies to), `audience` (`offshore`, `onshore`, `domestic`, `online` or `voe`), `currency: "AUD"` and `basis: "whole_course"`.
