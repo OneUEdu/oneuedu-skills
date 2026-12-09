@@ -2,7 +2,7 @@
 name: website-feedback
 description: Submit user-requested One U Education corrections, school work contacts, service feedback or school/visa news with optional file attachments, check the user's own feedback progress, and continue an existing discussion with staff. Use for requests such as report this incorrect fee, send this school news with its brochure, check my feedback, or add this to my earlier report. Ordinary course questions or corrections to the assistant's wording alone do not create tickets.
 metadata:
-  version: "1.8.1"
+  version: "1.9.0"
 ---
 
 # One U Education feedback
@@ -63,6 +63,18 @@ For `get_occupation_courses`, report course data under `course` with the exact r
 
 Copy the identifiers exactly as printed. If a required identifier is missing, use the affected lookup or ask for the detail needed to identify the record. If an older connection has no `reference` field, write the identifiers in `change` and follow the tool schema it exposes.
 
+## Structured proposals, unknown values and evidence
+
+Use only the fields exposed by the connected service. Structured proposals request staff review and never directly change official records. Copy the exact current feedback target and data version from the query result. Existing pricing records use `target.feeRecordId`, `target.benefitId` or `target.optionId` with `targetRevision`; language records use the returned `recordId` or stable `itemKey`. A proposal's `id` is not the saved record ID. A new fee or benefit uses `operation=add` without an invented ID or revision.
+
+Existing corrections default to `operation=set`; use the exposed `add/update/remove` operations for resource lists and `set/clear` for a course language exception. A removal or clear has `newValue=null` and requests staff Web CRM handling; it never deletes a record through the public tool. In an update, omitted values stay unchanged. Put omitted, unknown business values in `unknownFields` rather than guessing zero, an unrestricted scope or a date. Staff can supplement a candidate before adopting it. Do not populate system source keys, internal notes or agent commissions.
+
+Use either the original `sourceUrl/sourceQuote/readDate/sourceDate` fields or `evidence[]`, never both. A `public_link` needs a real HTTPS URL, exact source wording and read date. An `attachment` needs an owned ready attachment ID also included in this report's `attachment_ids`, plus an excerpt or description and optional page. `reported` preserves the user's statement and its date when known for staff verification. Private files and signed download links must not become public source URLs. Attachment and sign-in limits below still apply.
+
+Keep the reported topic and actual resource owner distinct. When a recognised-language rule belongs to a different accepting school, copy the observed tool and result into `observedFrom:{tool,targetType,targetCode}` and keep the correct school owner. Different resource owners require separate reports. Existing school-level, admission-requirement and package-intake separation rules remain in force.
+
+English corrections need the applicable `year` and `{test,overall,components?,scale?}`. Follow the current test and score rules, including LanguageCert and MET; TOEFL_IBT distinguishes explicit `0-120` and `1-6` scales. Do not convert between exams or scales. Omitted components preserve saved minima; an explicit null proposes clearing that component. A missing requirement is not evidence that an exam is accepted.
+
 ## Payment arrangements
 
 For an incorrect or missing payment arrangement on a course, use `target_type=course` and its exact CRICOS course code. When the exposed schema supports it, use `changes[].field=payment_plan` with the exact `courseCode`, fee `year` and `audience`. For an ordinary suggestion, put the correction in `newValue` as text and include the existing `optionKey` when the report concerns one payment method.
@@ -72,8 +84,8 @@ For an exact correction to a published manual plan, read `get_course` with the s
 For targeted study-option, fee, or benefit corrections (when exposed in `changes[].field`), include the record's exact `feedbackTarget`, `targetRevision`, `year`, and course or quote `contentVersion` (pagination tokens are only for fetching pages):
 
 - `pricing_option` (`target.optionId`): `newValue` JSON object with one or more of `{name, durationDisplay, entryRequirementsRaw, publicNote}`.
-- `pricing_fee` (`target.feeRecordId`): `newValue` JSON object with one or more of `{amountMinor, amountMaxMinor (integers in currency minor units, with amountMaxMinor >= amountMinor), amountDisplay, publicNote}`.
-- `pricing_benefit` (`target.benefitId`): `newValue` JSON object with one or more of `{valueMin, valueMax (non-negative integers in currency minor units or bps where 100=1%), valueDisplay, publicNote}`.
+- `pricing_fee`: use the existing fee target and revision for a correction, or `operation=add` for a new fee. Follow the exposed public fee fields, including the actual fee type, unit, ISO currency minor-unit amount, applicable scope and coverage. Incomplete new proposals may omit unknown business values; staff verify them before saving.
+- `pricing_benefit`: use the existing benefit target and revision for a correction, or `operation=add` for a new scholarship, special price or reduction. Preserve target fees, audience, campuses, intakes, conditions and validity. Promotions remain benefits and do not replace standard tuition. Numeric money uses ISO minor units; `bps` uses 100 for one percentage point.
 
 Supply the source and evidence fields required by the exposed schema. Staff review the proposal in the relevant school or course editor.
 
@@ -85,27 +97,33 @@ A course's main payment plan is for applying for the course on its own. Where a 
 
 ## Course fees
 
-For a wrong or missing course fee, use `target_type=course` with the exact CRICOS course code and, when the exposed schema supports `changes[]`, one change per fee and audience. Every change needs the exact `courseCode`, `year` (integer, the intake year the price list applies to), `audience` (`offshore`, `onshore`, `domestic`, `online` or `voe`), `currency: "AUD"` and `basis: "whole_course"`.
+For a wrong or missing course fee, report the exact course and the published facts, one change per fee and applicable audience. Separate the fee standard, benefits and payment arrangements. A per-semester tuition rate is not a promise that the school accepts a particular instalment schedule.
 
-- `tuition`: `newValue` is a positive AUD number for one audience and year. When the school publishes a whole-course total, send whole dollars with `basis: "whole_course"`; only that form can be applied directly by CRM review. `per_year` is accepted but reviewed by hand. When the school lists different prices for domestic, onshore international and offshore international students, submit one change per audience; when onshore and offshore are the same price, submit both.
-- `material_fee`, `registration_fee`, `internship_fee`: `newValue` is an integer in AUD dollars, 0 or more, and is the whole-course total for that student category, not per year. 0 means the school states there is no such fee; do not send 0 for a fee the school does not mention. A per-course enrolment fee charged by the school goes in `registration_fee`; a school-wide application fee does not.
-- `non_tuition_fee` is unchanged: it is the single whole-course "other fees" amount registered with CRICOS, not the school's itemised fees. Do not use it for material, registration or internship fees.
+Use current `pricing_fee` proposals for itemised, scoped or period-based prices. Preserve the published unit (`per_semester`, `per_trimester`, `per_week`, etc.), amount, currency, fee year when known, course/option/package owner, audience, campus, intake and validity. Never supply an empty scope merely to mean unknown. New records can remain incomplete with `unknownFields`; existing corrections need their exact target and revision.
 
-Report only fees the school publishes, with the page and the date it was read in the report text. Do not convert per-year or per-term prices into totals yourself, and do not guess an audience the page does not name.
+When exposed, `newValue.extraAttrs.price_coverage` records the stated coverage kind (`fee_year`, `academic_year` or `whole_course`), course year where applicable, known total `periodCount` and the confirmed `periods:[{index,label}]`. The amount is the explicitly published per-period rate; list multiple periods on one fee only when that same rate explicitly applies to each. An unknown total period count stays unknown. Report the known periods without extrapolating other years or a full-course price. The service alone may calculate a complete, non-overlapping coverage subtotal; that subtotal is not a payment arrangement. Preserve valid basic tuition when partial prices are added.
+
+The existing scalar compatibility fields remain usable where exposed:
+
+- `tuition` carries a positive whole-AUD amount, course, year, audience and published basis: `whole_course`, `first_year` or `per_year`. Keep first-year credit coverage in the source evidence. Do not turn a recurring annual rate into a first-year price or infer either from the course total.
+- `material_fee`, `registration_fee` and `internship_fee` carry whole-course integer AUD totals for the named student category, with `basis=whole_course`. Zero means the school explicitly states no fee. Use `pricing_fee` for another billing unit or detailed scope. A school-wide application fee is not a course registration fee.
+- `non_tuition_fee` is the CRICOS-registered whole-course other-fee amount, not the school's itemised materials or registration fees.
+
+Report the original source and read date. Keep incomplete periods, unknown amounts and uncertain applicability for staff verification. Do not overwrite or suppress an existing verified course total with an incomplete rate.
 
 ## Packaged courses
 
-Use `target_type=course_package` for a packaged study plan. Submit text from the user or their AI; the source may be conversation, a webpage, a document or another source. Preserve the school, course sequence, separate onshore/offshore total tuition, duration and stated conditions. Unknown details remain unknown. Do not split the package total into course fees. This type does not accept attachments and never requires a file. Use the school CRICOS code as target_code when known, otherwise a known school/package name; put component course codes and an existing package ID in content. Actual public evidence links are optional.
+Use `target_type=course_package` for a packaged study plan. Submit text from the user or their AI; the source may be conversation, a webpage, a document or another source. Preserve the school, course sequence, separate onshore/offshore total tuition, duration and stated conditions. Unknown details remain unknown. Do not split the package total into course fees. When exposed, use a structured `course_package` proposal for course order and positive duration in weeks; copy its `recordId` for an existing package. `target_code` remains the school CRICOS code, including for structured proposals. Propose package fees separately as `pricing_fee` associated with the actual saved `packageId`; never invent an ID for an unsaved package or write prices into component courses. A new package price can remain pending with packageId omitted only when unknownFields explicitly includes /packageId; staff must link the actual saved package before adoption. Language-course plus main-course recognition follows the language-pathway rules below. This type does not accept attachments and never requires a file. Use the school CRICOS code as target_code when known, otherwise a known school/package name; put component course codes and an existing package ID in content. Actual public evidence links are optional.
 
 ## Recognised language pathways
 
 For a wrong or missing school in a language course's onward-study results, use `target_type=course` and the exact language course CRICOS code as `target_code`. For a wrong or missing rule in the accepting school's list of recognised courses, use `target_type=school` and that school's CRICOS provider code. If only the language school is known, establish the exact language course before treating the report as a course-specific correction.
 
-In either report, identify the language course, its provider and the accepting school as far as known. Include the affected page or query, any limits on the main course, degree or campus, the completion requirement, validity dates and available evidence in the report text. See the [recognition example](references/examples.md).
+When exposed, use `recognised_language_course` for the accepting school rule and `language_course_exception` for a main-course exception; clearing an exception requests restoration of the school fallback after staff verification. In either report, identify the language course, its provider and the accepting school as far as known. Include the affected page or query, any limits on the main course, degree or campus, the completion requirement, validity dates and available evidence in the report text. See the [recognition example](references/examples.md).
 
 ## Language course week tables
 
-A language course may show a table of how many weeks to study before a main course, either level by level or by the destination course's English requirement (for example IELTS 6.5 overall with 6.0 in each skill, or 6.5 overall with listening and reading 6.5 and writing and speaking 6.0). For a wrong week, entry score or route in that table, use `target_type=course` with the exact language course CRICOS code as `target_code`, not the main course's. There is no dedicated field for it yet, so describe the correction in `content` and omit `changes`.
+A language course may show a table of how many weeks to study before a main course, either level by level or by the destination course's English requirement (for example IELTS 6.5 overall with 6.0 in each skill, or 6.5 overall with listening and reading 6.5 and writing and speaking 6.0). For a wrong week, entry score or route in that table, use `target_type=course` with the exact language course CRICOS code as `target_code`, not the main course's. When exposed, use `language_course_level` with the returned level key, or `language_course_entry_band` with the complete five-score IELTS target key. Preserve the current table type and alternative routes. Weekly tuition is a separate `pricing_fee` for the language course, not a price field in the language rule. If those fields are absent from the connected schema, retain the exact evidence in content.
 
 In content, state the destination course (name, CRICOS code, intake year) and its English requirement as shown, the band or level the student was matched to, the weeks shown and the weeks expected, which test and route is wrong (a table can list two routes for the same test; say which one), the scores involved exactly as the school writes them (for the Duolingo English Test, the overall and the Literacy, Comprehension, Conversation and Production subscores), and the school's official page with the date it was read. Give the destination course's IELTS overall and all four skills, because a band applies only when all five match. Weeks may include preparatory weeks (for example 10 weeks of GEAP before 25 weeks of the main language program): say whether the figure includes them. A table row quoted by an agent, an offer letter or another student is a user report, not the school's published table: say where it came from. Do not convert scores between tests. If the destination course shows no matching band, report that with its English requirement instead of guessing a band. See the [week table example](references/examples.md).
 
@@ -167,6 +185,6 @@ An ended ticket may accept further user messages; do not claim it was reopened u
 
 ## Recovery and completion
 
-Assign one UUID `request_id` per intended write and reuse it with identical arguments after an uncertain response. A new message needs a new UUID. Do not change a payload while reusing its operation ID. An inaccessible or missing target must never become a new report automatically. If the host cannot preserve an uncertain operation, explain that submission could not be confirmed rather than blindly duplicating it.
+Assign one UUID `request_id` per intended write and reuse it with identical arguments after an uncertain response. For an unconfirmed receipt, wait the returned `retryAfterSeconds` when present, then resend the identical payload using the returned `requestId` as `request_id`. A null retry interval means it is unknown; do not invent a service recovery time. A new message needs a new UUID. Do not change a payload while reusing its operation ID. An inaccessible or missing target must never become a new report automatically. If the host cannot preserve an uncertain operation, explain that submission could not be confirmed rather than blindly duplicating it.
 
 Report success only after the tool receipt, with the feedback reference and whether it was created or supplemented. A receipt means received, not verified or corrected. Use ordinary customer language; do not explain internal skills, schemas, queue mechanics or permissions. Do not invent staff replies or promise a processing deadline.
