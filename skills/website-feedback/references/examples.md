@@ -2,6 +2,7 @@
 
 - “The fee for course X looks wrong.” If the user only asks for verification, query relevant facts and explain the discrepancy. Do not silently create feedback.
 - “Report that fee issue; it is the February 2027 intake.” Reuse the prior course and fee context, distinguish the user's evidence, and submit without asking again for already-known facts. Do not invent missing currency or fee basis.
+- “The course page says the A$150 application fee is paid on accepting the offer, but the school charges it when you apply.” Report against the school (`target_type=school`, provider code), not the course: give the amount shown, the amount and payment time on the school's fee schedule (at lodgement or on acceptance), and that page with the date read. Do not put it in `registration_fee` or `changes`.
 - “Any update on my report?” Retrieve their actual signed-in tickets and current discussion. An API failure is not “no reports”.
 - “Add this school fee page to the same report.” Fetch the intended ticket and append the link and what it supports. Do not create a second report.
 - Several tickets match “the fee report”: show concise candidates and ask which one; do not guess.

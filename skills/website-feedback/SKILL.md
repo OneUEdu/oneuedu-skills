@@ -2,7 +2,7 @@
 name: website-feedback
 description: Submit user-requested One U Education corrections, school work contacts, service feedback or school/visa news with optional file attachments, check the user's own feedback progress, and continue an existing discussion with staff. Use for requests such as report this incorrect fee, send this school news with its brochure, check my feedback, or add this to my earlier report. Ordinary course questions or corrections to the assistant's wording alone do not create tickets.
 metadata:
-  version: "1.8.0"
+  version: "1.9.0"
 ---
 
 # One U Education feedback
@@ -124,6 +124,12 @@ In content, state the term or intake start date, the audience if known, the dead
 ## Government school fees and rules
 
 State education departments run one international program for all their public schools (for example VIC 00861K, course 019048F). Their tuition by year level, charges, homestay, term dates, application deadlines and entry rules apply state-wide. For a report about them, use `target_type=course` with the department course code when known, otherwise `target_type=school` with the department provider code. In content, state the state, year level, application type if known (standard, study abroad, dependant), fee year or intake term, the exact item (for example Years 11–12 tuition, homestay weekly fee, arrival support tier, Term 2 deadline, Year 10 English score), the value shown, the user-reported value and the official page. A quote from one school, homestay family or agent is not a state-wide price: say where it came from. If an estimate looks wrong (first invoice, first-year total), name the underlying item when known instead of only the total. Age limits and visa financial amounts come from Home Affairs; report them as visa information.
+
+## School application fee
+
+A school's application fee and when it is paid apply to the whole school. `get_course` shows `applicationFeeTiming` in the provider information and in the fees `commonConditions` when it is recorded: `at_application` means the fee is paid to the school when the application is lodged, before an offer; `on_acceptance` means nothing is paid at lodgement and the fee is paid when accepting the offer, together with the first tuition payment. A missing value means the timing is not recorded.
+
+When the amount or the timing shown differs from the school's official fee schedule or offer letter, use `target_type=school` with the school's CRICOS provider code (or a known school name), even when the user saw it on a course page. There is no dedicated field for the timing yet, so describe it in `content` and omit `changes`. State the amount shown and the amount the school publishes (and the separate amount for applicants in Australia when the school lists one), when it must be paid (at lodgement or on accepting the offer) in the school's own wording, and the source URL or page with the date it was read. Decide the timing from when the school requires payment, not from what the fee is called: an "application", "enrolment" or "administration" fee charged with the first tuition payment is paid on acceptance. A figure from an agent or another student is a user report: say where it came from. Use `missing_data` when the school publishes a fee or its timing and none is shown. See the [application fee example](references/examples.md).
 
 ## School work contacts
 
