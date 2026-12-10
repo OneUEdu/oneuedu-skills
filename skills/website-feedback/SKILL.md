@@ -95,6 +95,10 @@ Keep published school schedules, calculated plans, payment rates and missing inf
 
 A course's main payment plan is for applying for the course on its own. Where a school has recorded a different first payment for a packaged offer, `get_course` lists it under `paymentPlanByEntryMode`: `package_first` for the first course of the package and `package_later` for a later course, such as a bachelor after a packaged English course. For a selected study-option quote, pass `entryMode` inside `get_course.pricing` together with the documented option/year/audience selection. The quote defaults to stand-alone enrolment; a missing package rule is not permission to reuse its stand-alone deposit. When a first payment depends on how the student enters the course, say in the report which case it is (the course on its own, the first course of a package, or a later course), what the school collects for that one course on acceptance, and whether the Offer's combined total also covers other courses, an application fee or OSHC. Report the amount for the one course, not the package total.
 
+## OSHC estimates
+
+When the user asks to report an OSHC estimate, preserve their own wording about the issue and append the quote’s coverage dates, adult and child counts, amount and currency (or that no quote was available), source, and the applicable quote date or tariff date and version. Reuse the returned `feedbackContext` when present. Use `target_type=course` with the exact CRICOS code for the affected course when known, or `target_type=website` for a standalone estimate. Put the issue and quote context in `content`. Leave out private documents and links, personal details, policy or order numbers, credentials, and structured school-price changes.
+
 ## Course fees
 
 For a wrong or missing course fee, report the exact course and the published facts, one change per fee and applicable audience. Separate the fee standard, benefits and payment arrangements. A per-semester tuition rate is not a promise that the school accepts a particular instalment schedule.
