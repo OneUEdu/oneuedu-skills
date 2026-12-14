@@ -1,6 +1,6 @@
 ---
 name: website-feedback
-description: Submit user-requested One U Education corrections, school work contacts, service feedback or school/visa news with optional file attachments, check the user's own feedback progress, and continue an existing discussion with staff. Use for requests such as report this incorrect fee, send this school news with its brochure, check my feedback, or add this to my earlier report. Ordinary course questions or corrections to the assistant's wording alone do not create tickets.
+description: Submit user-requested One U Education corrections, school work contacts, service feedback or school/visa news with optional file attachments, check the user's own feedback progress, and continue an existing discussion with staff. Use for requests such as report this incorrect fee, send this school news with its brochure, check my feedback, or add this to my earlier report. Also use when published evidence reveals a wrong or missing application deadline during a course or school lookup. Answer the question first and ask whether the user wants to report the discrepancy unless they already requested submission. Ordinary course questions or corrections to the assistant's wording alone do not create tickets.
 metadata:
   version: "1.10.0"
 ---
