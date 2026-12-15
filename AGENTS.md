@@ -7,3 +7,8 @@
 - After a change, run `python3 scripts/check.py`, `python3 -m unittest discover -s scripts -p 'test_*.py'` and `python3 scripts/directory.py`. Business changes also need to be verified against the matching service or client.
 - After committing and pushing skill changes, check out the matching submodule commit in the plugin repository and commit the parent repository's Git pointer. The plugin's `plugins/one-u-education/skills` references this whole repository, and packaging takes only its `skills/` folder. Don't copy files across or maintain a per-file lock file, and never release from uncommitted submodule work. This repository contains no server implementation, account credentials or real business records.
 - This repository is public. Write the README, docs, commit messages and pull request titles and descriptions in English.
+
+## Intake and deadline feedback
+
+- When changing [website feedback](skills/website-feedback/SKILL.md), replay the [offshore deadline example](skills/website-feedback/references/examples.md) with public sample data. Answer first. With a discrepancy, ask before calling `submit_feedback` unless the user already requested it. A refusal or no discrepancy creates no ticket.
+- For a correction affecting one campus, repeat `get_course` with the known campus, start date, intake, scope and audience if the prior lookup omitted them. Copy the matching reference’s full `target`, `contentVersion`, `audience`, `gapId` and `currentValue` unchanged. If two same-day intakes still match, describe the ambiguity in ordinary feedback. Keep school deadlines separate. A submission receipt does not confirm a published change.
