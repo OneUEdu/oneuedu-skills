@@ -1,8 +1,8 @@
 ---
 name: website-feedback
-description: Submit user-requested One U Education corrections, school work contacts, service feedback or school/visa news with optional file attachments, check the user's own feedback progress, and continue an existing discussion with staff. Use for requests such as report this incorrect fee, send this school news with its brochure, check my feedback, or add this to my earlier report. Also use when the user flags a wrong or missing application deadline, or you find one while answering a course or school question. Answer the question first and ask whether the user wants to report the discrepancy unless they already requested submission. Ordinary course questions or corrections to the assistant's wording alone do not create tickets.
+description: Submit user-requested One U Education corrections, school work contacts, service feedback or school/visa news with optional file attachments, check the user's own feedback progress, and continue an existing discussion with staff. Use for requests such as report this incorrect fee, send this school news with its brochure, check my feedback, or add this to my earlier report. Also use when the user flags a wrong or missing course plan detail or application deadline, or you find one while answering a course or school question. Answer the question first and ask whether the user wants to report the discrepancy unless they already requested submission. Ordinary course questions or corrections to the assistant's wording alone do not create tickets.
 metadata:
-  version: "1.10.0"
+  version: "1.11.0"
 ---
 
 # One U Education feedback
@@ -24,6 +24,17 @@ Reuse facts already supplied. Write a self-contained report for staff who cannot
 New reports need `issue_type`, `target_type` and `content`; school/course reports also need a known code or name. Appends accept `feedback_id`, `content`, optional `source_urls`, optional ready `attachment_ids`, and `request_id`. They do not edit the original or change its status or contact email. Do not include new-report classification fields in an append.
 
 When the user has requested submission and enough information is available, perform it without requiring a repeated confirmation. For drafting-only requests, provide a draft without submitting. See [examples](references/examples.md) for ambiguous and incomplete reports.
+
+## Course planning discrepancies
+
+Answer first. Submit only if the user requests a report or agrees to send the discrepancy. A request to check a price, contact an adviser or correct your answer does not authorise reporting. Never send student scores, personal details, private links, signed results, a full request or a transcript, including in attachments. School-published requirements may be quoted.
+
+When `get_course_plan` is available, work from the affected option in the original result. Identify which course and source own the issue. Keep technical references in the report to staff, out of the family-facing answer. Include only relevant returned values in `content` unless the connected schema provides dedicated fields.
+
+- Preserve course, campus, year, actual start, audience and original `intakeId`, `scopeId`, `windowId`, `targetId` and `feedbackContentVersion` where present. Follow the scoped deadline checks below. A date or price key cannot identify a batch.
+- For a charge include course, study option, entry mode, payment stage, payee, item, currency, amount as shown, quote date and version. Retain the matching source's `feedbackTarget` and `targetRevision` when supplied. A budget difference alone does not justify changing a school rule.
+- For English, recognition or weeks, identify the affected requirement or pathway and both courses where relevant. For a calculation error include the plan scope, `sourceVersion`, applicable rule and source versions, and the observed difference. Report the calculation in ordinary text when no underlying data error is established.
+- Only propose structured changes with the exact published references required below. If a new lookup shows a different version or an ambiguous match, describe the original discrepancy and the new state in ordinary feedback. Never attach an old correction to a replacement record.
 
 ## Choose the target type
 
@@ -129,7 +140,7 @@ When exposed, use `recognised_language_course` for the accepting school rule and
 
 A language course may show a table of how many weeks to study before a main course, either level by level or by the destination course's English requirement (for example IELTS 6.5 overall with 6.0 in each skill, or 6.5 overall with listening and reading 6.5 and writing and speaking 6.0). For a wrong week, entry score or route in that table, use `target_type=course` with the exact language course CRICOS code as `target_code`, not the main course's. When exposed, use `language_course_level` with the returned level key, or `language_course_entry_band` with the complete five-score IELTS target key. Preserve the current table type and alternative routes. Weekly tuition is a separate `pricing_fee` for the language course, not a price field in the language rule. If those fields are absent from the connected schema, retain the exact evidence in content.
 
-In content, state the destination course (name, CRICOS code, intake year) and its English requirement as shown, the band or level the student was matched to, the weeks shown and the weeks expected, which test and route is wrong (a table can list two routes for the same test; say which one), the scores involved exactly as the school writes them (for the Duolingo English Test, the overall and the Literacy, Comprehension, Conversation and Production subscores), and the school's official page with the date it was read. Give the destination course's IELTS overall and all four skills, because a band applies only when all five match. Weeks may include preparatory weeks (for example 10 weeks of GEAP before 25 weeks of the main language program): say whether the figure includes them. A table row quoted by an agent, an offer letter or another student is a user report, not the school's published table: say where it came from. Do not convert scores between tests. If the destination course shows no matching band, report that with its English requirement instead of guessing a band. See the [week table example](references/examples.md).
+In content, state the destination course (name, CRICOS code, intake year) and its English requirement as shown, the band or level the student was matched to, the weeks shown and the weeks expected, which test and route is wrong (a table can list two routes for the same test; say which one), only the published thresholds exactly as the school writes them (for the Duolingo English Test, the overall and the Literacy, Comprehension, Conversation and Production subscores), and the school's official page with the date it was read. Give the destination course's IELTS overall and all four skills, because a band applies only when all five match. Weeks may include preparatory weeks (for example 10 weeks of GEAP before 25 weeks of the main language program): say whether the figure includes them. A table row quoted by an agent, an offer letter or another student is a user report, not the school's published table: say where it came from. Do not convert scores between tests. If the destination course shows no matching band, report that with its English requirement instead of guessing a band. See the [week table example](references/examples.md).
 
 ## Entry scores by country
 
