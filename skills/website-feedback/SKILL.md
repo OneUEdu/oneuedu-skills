@@ -2,7 +2,7 @@
 name: website-feedback
 description: Submit user-requested One U Education corrections, school work contacts, service feedback or school/visa news with optional file attachments, check the user's own feedback progress, and continue an existing discussion with staff. Use for requests such as report this incorrect fee, send this school news with its brochure, check my feedback, or add this to my earlier report. Also use when the user flags a wrong or missing course plan detail or application deadline, or you find one while answering a course or school question. Answer the question first and ask whether the user wants to report the discrepancy unless they already requested submission. Ordinary course questions or corrections to the assistant's wording alone do not create tickets.
 metadata:
-  version: "1.11.0"
+  version: "1.11.1"
 ---
 
 # One U Education feedback
@@ -84,7 +84,9 @@ Use either the original `sourceUrl/sourceQuote/readDate/sourceDate` fields or `e
 
 Keep the reported topic and actual resource owner distinct. When a recognised-language rule belongs to a different accepting school, copy the observed tool and result into `observedFrom:{tool,targetType,targetCode}` and keep the correct school owner. Different resource owners require separate reports. Existing school-level, admission-requirement and package-intake separation rules remain in force.
 
-English corrections need the applicable `year` and `{test,overall,components?,scale?}`. Follow the current test and score rules, including LanguageCert and MET; TOEFL_IBT distinguishes explicit `0-120` and `1-6` scales. Do not convert between exams or scales. Omitted components preserve saved minima; an explicit null proposes clearing that component. A missing requirement is not evidence that an exam is accepted.
+For IELTS requirements that vary by destination program, report the affected course, year, destination name (including ordinary admission when selected), published threshold and matching source. Use ordinary course feedback without `changes` when the English proposal cannot identify the destination. Never turn one destination's requirement into a course-wide correction.
+
+Course-wide English corrections need the applicable `year` and `{test,overall,components?,scale?}`. Follow the current test and score rules, including LanguageCert and MET; TOEFL_IBT distinguishes explicit `0-120` and `1-6` scales. Do not convert between exams or scales. Omitted components preserve saved minima; an explicit null proposes clearing that component. A missing requirement is not evidence that an exam is accepted.
 
 ## Payment arrangements
 

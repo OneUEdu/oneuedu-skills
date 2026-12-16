@@ -33,5 +33,7 @@
 
 ## Course plan examples
 
+- “The MBA route requires 7.0, but the course shows 6.5. Please report it.” Identify the MBA destination and year on the selected course. With only a general English proposal available, send an ordinary course report with the two thresholds and any public evidence. Leave ordinary admission and other destinations untouched.
+
 - “Only the south campus closing date changed. Can you check?” Compare the offshore reference with the evidence and answer first. With no difference or a refusal, stop. With consent, for two intakes on the same day use only the matching south campus intake, scope and window target. If both still match, describe the ambiguity without a structured change.
 - “Please report that the package counts the same insurance charge twice.” Identify the selected language and main intakes, quote versions, the two displayed lines and their source references. Describe the suspected duplication without editing either course's price or attaching the entire plan. A receipt confirms submission only.
