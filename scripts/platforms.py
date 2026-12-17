@@ -28,6 +28,8 @@ REPOSITORY = 'https://github.com/OneUEdu/oneuedu-skills'
 LICENSE = 'MIT'
 KEYWORDS = ['australia', 'study', 'migration', 'visa', 'courses', 'mcp']
 LOGO = './assets/logo.png'
+# The Claude plugin directory reads the icon only from this path; every other host uses LOGO.
+CLAUDE_ICON = './.claude-plugin/icon.png'
 GROK_KEYWORDS = ['one-u-education', 'one u education', 'oneuedu']
 GROK_DOMAINS = ['oneuedu.com', 'mcp.oneuedu.com']
 CATEGORY = 'Education & Research'
@@ -44,7 +46,7 @@ def manifests():
     return {
         '.mcp.json': {'mcpServers': {NAME: {'type': 'http', 'url': ENDPOINT}}},
         '.claude-plugin/plugin.json': {
-            **common, 'license': LICENSE, 'displayName': DISPLAY_NAME, 'icon': LOGO, 'documentationUrl': DOCS,
+            **common, 'license': LICENSE, 'displayName': DISPLAY_NAME, 'icon': CLAUDE_ICON, 'documentationUrl': DOCS,
             'supportUrl': DOCS, 'privacyPolicyUrl': PRIVACY, 'termsOfServiceUrl': TERMS},
         '.claude-plugin/marketplace.json': {
             'name': MARKETPLACE, 'owner': AUTHOR, 'description': DESCRIPTION,
@@ -104,6 +106,9 @@ def check(root=ROOT):
             raise ValueError('Manifest skill is missing: ' + path)
     if not (root / LOGO).is_file() or (root / LOGO).is_symlink():
         raise ValueError('Missing plugin logo: ' + LOGO)
+    icon = root / CLAUDE_ICON
+    if not icon.is_file() or icon.is_symlink() or icon.read_bytes() != (root / LOGO).read_bytes():
+        raise ValueError('Claude icon must be a plain copy of the logo: copy assets/logo.png to .claude-plugin/icon.png')
     stale = [name for name, data in manifests().items()
              if (root / name).is_symlink() or not (root / name).is_file() or (root / name).read_text() != render(data)]
     if stale:

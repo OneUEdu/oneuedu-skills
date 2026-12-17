@@ -12,7 +12,7 @@ import platforms
 ROOT = directory.ROOT
 CLAUDE_FILES = sorted(
     ['.claude-plugin/marketplace.json', '.claude-plugin/plugin.json', '.gitignore', '.mcp.json', 'LICENSE',
-     'README.md', platforms.LOGO[2:]]
+     'README.md', platforms.CLAUDE_ICON[2:]]
     + [str(path.relative_to(ROOT)) for name in platforms.CLAUDE_SKILLS
        for path in (ROOT / 'skills' / name).rglob('*') if path.is_file()])
 
@@ -32,6 +32,8 @@ class DirectoryBranch(unittest.TestCase):
         self.addCleanup(environment.stop)
         shutil.copytree(ROOT / 'skills', self.root / 'skills')
         shutil.copytree(ROOT / 'assets', self.root / 'assets')
+        (self.root / '.claude-plugin').mkdir()
+        shutil.copy(ROOT / platforms.CLAUDE_ICON, self.root / platforms.CLAUDE_ICON)
         shutil.copytree(ROOT / 'scripts', self.root / 'scripts', ignore=shutil.ignore_patterns('__pycache__'))
         for name in ('README.md', 'LICENSE', '.gitignore', 'AGENTS.md'):
             shutil.copy(ROOT / name, self.root / name)
