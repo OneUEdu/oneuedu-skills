@@ -7,7 +7,7 @@ Agent skills for people using the [One U Education](https://www.oneuedu.com/) we
 | Skill | What it does |
 | --- | --- |
 | [website-feedback](skills/website-feedback/SKILL.md) | Submit feedback, check the progress of your own reports and continue the public discussion |
-| [australian-course-application](skills/australian-course-application/SKILL.md) | Save an application intent and pass it to a One U Education application specialist through a secure form and confirmation widget |
+| [australian-course-application](skills/australian-course-application/SKILL.md) | Check entry routes, intakes and costs where course planning is available. Separately, save an application intent and pass it to a One U Education application specialist through a secure form and confirmation widget |
 | [australian-immigration-planning](skills/australian-immigration-planning/SKILL.md) | Personal planning profile, calculations and explanation of the results |
 
 ## One-line install
@@ -45,7 +45,7 @@ Tested on 20 Nov 2026: the branch built from `main` holds 18 files, `claude plug
 
 The plugin adds no local code. The skills are instructions, and every lookup or action goes to One U Education's MCP server at `https://mcp.oneuedu.com/mcp`.
 
-- Public lookups send only the query the assistant builds, such as course, occupation or visa search terms and codes. No sign-in is needed.
+- Public lookups send only the query the assistant builds, such as course, occupation or visa search terms and codes. No sign-in is needed. When available, course planning can also use the exam results, dates and non-identifying fee or coverage details you provide for that check.
 - When you sign in to One U Education (OAuth on www.oneuedu.com, requested only when a tool needs it), the server also receives what you ask it to save or read: facts for your migration-planning dossier, your own course application draft, and feedback or school/visa news you submit, including any files you choose to attach.
 - Feedback sent without signing in goes to One U Education staff for review with the details you provide; an email address is sent only if you give one.
 - The plugin takes no payments and never edits official records. Returned information is general, does not establish personal eligibility and is not professional immigration advice.
