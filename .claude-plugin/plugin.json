@@ -17,7 +17,7 @@
   ],
   "license": "MIT",
   "displayName": "One U Education",
-  "icon": "./assets/logo.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://mcp.oneuedu.com/docs",
   "supportUrl": "https://mcp.oneuedu.com/docs",
   "privacyPolicyUrl": "https://mcp.oneuedu.com/privacy",
