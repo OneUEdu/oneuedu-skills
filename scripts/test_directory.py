@@ -76,6 +76,9 @@ class DirectoryBranch(unittest.TestCase):
             'notes.md: holds a NUL byte': lambda: (skill / 'notes.md').write_bytes(b'text\0'),
             'notes.md: is not UTF-8': lambda: (skill / 'notes.md').write_bytes(b'\xff\xfe'),
             'Missing from [0-9a-f]+: LICENSE': lambda: (self.root / 'LICENSE').unlink(),
+            'README.md: names the image icon.png': lambda: (self.root / 'README.md').write_text(
+                'Copies .claude-plugin/icon.png.\n'),
+            'SKILL.md: names the image logo.png': lambda: (skill / 'SKILL.md').write_text('See assets/logo.png.\n'),
         }
         clean = self.git('rev-parse', 'HEAD').strip()
         for case, change in cases.items():
