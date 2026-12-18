@@ -25,6 +25,9 @@ PATHS = ('.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', '.mcp.
 TEXT = ('.md', '.txt', '.json', '.yaml', '.yml')
 IMAGES = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico')
 TEXT_NAMES = ('LICENSE', '.gitignore')
+# The only copied file allowed to name an image. The directory reads an image name anywhere else, such as in the
+# README, as a command or script that could run the image, and refuses the version.
+IMAGE_REFERENCE = '.claude-plugin/plugin.json'
 
 
 def git(root, *args, data=None, env=None):
@@ -77,10 +80,15 @@ def build(root=ROOT, source='HEAD', parent=None):
     if not source:
         raise ValueError('Unknown source commit')
     rows = entries(root, source)
+    images = sorted({path.rsplit('/', 1)[-1] for _, _, _, path in rows if path.lower().endswith(IMAGES)}
+                    | {platforms.LOGO.rsplit('/', 1)[-1]})
     problems = []
     for mode, kind, obj, path in rows:
         content = git(root, 'cat-file', 'blob', obj) if kind == 'blob' else b''
         reason = refuse(path, mode, content) if kind == 'blob' else 'not a file (' + kind + ')'
+        named = [name for name in images if name.encode() in content]
+        if not reason and named and path != IMAGE_REFERENCE and not path.lower().endswith(IMAGES):
+            reason = 'names the image ' + ', '.join(named) + '; only ' + IMAGE_REFERENCE + ' may'
         if reason:
             problems.append(path + ': ' + reason)
     if problems:
