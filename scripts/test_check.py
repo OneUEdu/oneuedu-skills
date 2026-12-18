@@ -62,16 +62,20 @@ class PlatformManifests(unittest.TestCase):
         self.assertEqual(platforms.SKILL_PATHS, manifests['.github/plugin/plugin.json']['skills'])
 
     def test_stale_or_missing_manifest_is_rejected(self):
-        for case in ('stale', 'missing', 'skill'):
+        for case in ('stale', 'missing', 'skill', 'icon'):
             with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 shutil.copytree(ROOT / 'skills', root / 'skills')
                 shutil.copytree(ROOT / 'assets', root / 'assets')
+                (root / '.claude-plugin').mkdir()
+                shutil.copy(ROOT / platforms.CLAUDE_ICON, root / platforms.CLAUDE_ICON)
                 platforms.write(root)
                 if case == 'stale':
                     (root / '.mcp.json').write_text('{}\n')
                 elif case == 'missing':
                     (root / '.codex-plugin/plugin.json').unlink()
+                elif case == 'icon':
+                    (root / platforms.CLAUDE_ICON).write_bytes(b'not the logo')
                 else:
                     shutil.rmtree(root / 'skills/website-feedback')
                 with self.assertRaises(ValueError):

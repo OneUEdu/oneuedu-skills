@@ -20,7 +20,7 @@ BRANCH = 'claude-directory'
 REMOTE = 'origin'
 REPOSITORY = platforms.REPOSITORY
 # Copied paths. Folders are copied whole; each one must exist in the source commit.
-PATHS = ('.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', '.mcp.json', platforms.LOGO[2:],
+PATHS = ('.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', '.mcp.json', platforms.CLAUDE_ICON[2:],
          'README.md', 'LICENSE', '.gitignore') + tuple(path[2:] for path in platforms.CLAUDE_SKILL_PATHS)
 TEXT = ('.md', '.txt', '.json', '.yaml', '.yml')
 IMAGES = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico')
